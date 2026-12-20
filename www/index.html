@@ -2481,7 +2481,7 @@ const QUIZ_MAX_ROUND=3, QUIZ_MIN_CAP=40, QUIZ_N=10, QUIZ_T=20;
 function openQuizMenu(){const e=EV(),Q=window.QUIZ_DATA||{};closeSheet();
   modal(`<h1>📚 서당 교과 퀴즈</h1><p>과목마다 하루 ${QUIZ_MAX_ROUND}판 · 한 판 ${QUIZ_N}문제(각 ${QUIZ_T}초). <b>정답 1개 = ⏱ 학습 시간 +1분</b>, 10문제 전부 맞히면 +5분 보너스, 축제일엔 2배. 하루 최대 ${QUIZ_MIN_CAP}분. 틀린 문제는 해설을 읽고 다음 판에 다시 나옵니다.</p>
    <div class="dex6">${Object.keys(Q).map(k=>{const d=Q[k],n=e.d.quiz[k]||0,b=e.d.qbest[k]||0;return `<div class="dx" style="--c1:${d.color}"><span class="i">${d.ic}</span><b>${d.n}</b><small>${d.q.length}문제 · 오늘 ${n}/${QUIZ_MAX_ROUND}판${b?` · 최고 ${b}점`:""}</small><button class="btn" data-a="v6quizs" data-id="${k}" ${n>=QUIZ_MAX_ROUND?"disabled":""}>${n>=QUIZ_MAX_ROUND?"내일 다시":"시작"}</button></div>`}).join("")}</div>
-   <p class="muted" style="font-size:12px">오늘 획득 ⏱ ${e.d.qmin}/${QUIZ_MIN_CAP}분 · 남은 학습 시간 ${window.STUDY_LEFT?Math.floor(window.STUDY_LEFT()/60)+"분":"-"}</p><div class="row"><button class="btn" id="mOk">닫기</button></div>`);
+   <p class="muted" style="font-size:12px">오늘 획득 ⏱ ${e.d.qmin}/${QUIZ_MIN_CAP}분 · 남은 학습 시간 ${window.OP_UNLIMITED?"제한 없음":window.STUDY_LEFT?Math.floor(window.STUDY_LEFT()/60)+"분":"-"}</p><div class="row"><button class="btn" id="mOk">닫기</button></div>`);
   $("mOk").onclick=closeModal;$("modalBox").querySelectorAll("[data-a=v6quizs]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.id))}
 let QZ=null;
 function startQuiz(k){const e=EV(),d=window.QUIZ_DATA[k];if(!d)return;if((e.d.quiz[k]||0)>=QUIZ_MAX_ROUND)return toast("오늘 이 과목은 다 풀었습니다");
@@ -2775,6 +2775,8 @@ addEventListener("message",ev=>{const r=ev.data&&ev.data.op2raid;if(!r||!B||!B.r
 </style>
 <script>
 (function(){
+  // 보호자 설정(TAD 공부방 부모 대시보드 ⚙️, 같은 cncnature.github.io 의 imm:parentCfg): 게임 시간 제한이 꺼져 있으면(기본) 시간 제한 없이 플레이
+  try{ const pc=JSON.parse(localStorage.getItem("imm:parentCfg")||"{}")||{}; if(!pc.gameLimit){ window.STUDY_LEFT=()=>1e9; window.OP_UNLIMITED=true; return; } }catch(e){ window.STUDY_LEFT=()=>1e9; return; }
   const KEY="op:study", SECRET="TAD2026-onepyeong", TAD="https://cncnature.github.io/tad-math/#/tokens", FREE_SEC=600, PIN="2026";
   const fnv=str=>{ let h=0x811c9dc5; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,0x01000193)>>>0; } return h.toString(36); };
   const today=()=>{ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };

@@ -64,6 +64,8 @@ table.help{width:100%;border-collapse:collapse}table.help td{padding:8px;border-
 (function(){
   // 본편 습격 전투로 열렸을 때는 본편(부모 창)의 학습 시간을 함께 쓴다(이중 차감 방지)
   if(/[?&]raid=/.test(location.search)){ window.STUDY_LEFT=()=>{ try{ return parent.STUDY_LEFT?parent.STUDY_LEFT():1; }catch(e){ return 1; } }; return; }
+  // 보호자 설정(TAD 공부방 부모 대시보드 ⚙️, 같은 cncnature.github.io 의 imm:parentCfg): 게임 시간 제한이 꺼져 있으면(기본) 시간 제한 없이 플레이
+  try{ const pc=JSON.parse(localStorage.getItem("imm:parentCfg")||"{}")||{}; if(!pc.gameLimit){ window.STUDY_LEFT=()=>1e9; window.OP_UNLIMITED=true; return; } }catch(e){ window.STUDY_LEFT=()=>1e9; return; }
   const KEY="op:study", SECRET="TAD2026-onepyeong", TAD="https://cncnature.github.io/tad-math/#/tokens", FREE_SEC=600, PIN="2026";
   const fnv=str=>{ let h=0x811c9dc5; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,0x01000193)>>>0; } return h.toString(36); };
   const today=()=>{ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
