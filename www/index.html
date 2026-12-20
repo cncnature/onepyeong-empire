@@ -2739,6 +2739,12 @@ requestAnimationFrame(t=>{lastF=t;requestAnimationFrame(tick)});
    본편(영지·생산·건설·시대·뽑기·시장·미러)은 그대로 두고, 밤 습격 전투만 탑다운 액션 슈팅으로 치른다.
    영웅 레벨·전투 피해 효과 → 주인공 공격력, 출격 슬롯 병사 → 깃발 둘레 자동 사격 병사, 성벽 체력 → 깃발 체력.
    야수 사냥 등 이벤트 전투는 예전 전투(legacyNight)를 그대로 쓴다. */
+/* ---------- 보호자 지급(TAD 공부방 부모 대시보드 ⚙️ → localStorage "imm:gameGrants") ----------
+   같은 cncnature.github.io 출처. 2초마다 확인해 아직 받지 않은 지급(id 기준, "op:grant_done")을 코인·뽑기권에 더한다. */
+setInterval(()=>{try{if(!S)return;const L=JSON.parse(localStorage.getItem("imm:gameGrants")||"[]")||[];if(!L.length)return;
+  const done=JSON.parse(localStorage.getItem("op:grant_done")||"[]");const todo=L.filter(g=>g&&g.game==="op"&&g.id&&!done.includes(g.id)).reverse();if(!todo.length)return;
+  for(const g of todo){const c=Math.max(0,+g.coin||0),t=Math.max(0,+g.tix||0);S.res.coin+=c;S.g.tix.all+=t;done.push(g.id);toast(`🎁 보호자 지급: 코인 +${c.toLocaleString()} · 뽑기권 +${t.toLocaleString()}`)}
+  localStorage.setItem("op:grant_done",JSON.stringify(done.slice(-300)));save()}catch(e){}},2000);
 window.legacyNight=startNight;
 const RAID_ERA=[0,0,1,1,1,2,3,4,4];
 startNight=function(){
